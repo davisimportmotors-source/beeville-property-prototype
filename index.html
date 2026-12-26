@@ -494,12 +494,8 @@
     <div class="card source-links" style="margin-top:1.25rem;">
       <h2>Source Links</h2>
       <ul>
-        <li><a href="https://www.zillow.com/homedetails/900-E-Houston-St-Beeville-TX-78102/304088572_zpid/?view=public?view=public" target="_blank">Zillow</a></li>
         <li><a href="https://esearch.beecad.org/Property/View/97896?year=2026&ownerId=52317" target="_blank">Bee CAD Property Detail</a></li>
         <li><a href="https://gis.bisclient.com/beecad/" target="_blank">Bee CAD GIS Map (main)</a></li>
-        <li><a href="https://everycitymap.com/studio/live?place=nominatim%3Arelation%3A6587460&theme=atlas" target="_blank">EveryCityMap Beeville Studio</a></li>
-        <li><a href="https://earth.google.com/web/@28.40545957,-97.73885267,70.61774565a,142.79744461d,35y,-79.95179325h,59.99865353t,-0r" target="_blank">Google Earth</a></li>
-        <li><a href="https://commgate.com/search/#/search/map@28.405275589956467,-97.73906658584589,20/" target="_blank">Commgate sample map</a></li>
       </ul>
     </div>
   </div>
@@ -707,9 +703,8 @@
         if (realtorThumb) realtorThumb.src = (p.photos && p.photos.length) ? p.photos[0] : 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180"><rect width="100%" height="100%" fill="%23252a30"/><text x="50%" y="50%" fill="%238b949e" font-size="14" text-anchor="middle" dy=".3em">No photo</text></svg>';
       }
       document.querySelector('.source-links ul').innerHTML = `
-        <li><a href="${p.zillow}" target="_blank">Zillow</a></li>
         <li><a href="${p.cad}" target="_blank">CAD Property Detail</a></li>
-        <li><a href="${p.earth}" target="_blank">Google Earth</a></li>
+        <li><a href="https://gis.bisclient.com/beecad/" target="_blank">Bee CAD GIS Map</a></li>
       `;
 
       // Chart
