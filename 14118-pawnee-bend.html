@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <title>14118 Pawnee Bend Dr, Cypress, TX</title>
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --card: #ffffff;
+      --text: #2c2c2c;
+      --accent: #c17f59;
+      --muted: #7a736b;
+      --border: #e5e0da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .header-left h1 { margin: 0; font-size: 1.35rem; }
+    .subtitle { color: var(--muted); font-size: 1rem; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 1rem 1.5rem; }
+    .map-section { margin-bottom: 1.5rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .tab {
+      padding: 0.45rem 1rem;
+      background: #f5ebe4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .map-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f0f4f8;
+      overflow: hidden;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.45rem; }
+    .stat-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #e0eef5; font-size: 1.08rem; }
+    .stat-row:last-child { border-bottom: none; }
+    .label { color: var(--muted); }
+    .value { font-weight: 500; text-align: right; }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .stats-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      min-width: 260px;
+      flex: 1 1 280px;
+      max-width: 420px;
+    }
+    .stat-number { font-size: 2.4rem; font-weight: 700; line-height: 1; margin-bottom: 0.25rem; }
+    .stat-label { font-size: 1rem; color: var(--muted); margin-bottom: 0.9rem; letter-spacing: 0.5px; }
+    .stat-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .stat-footer { font-size: 1rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 0.6rem; margin-top: 0.4rem; }
+    a { color: var(--accent); }
+    .btn {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      color: white;
+      text-decoration: none;
+      font-size: 0.98rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <h1>14118 Pawnee Bend Dr</h1>
+      <div class="subtitle">Cypress, TX 77429 · Harris County · Village of Indian Trails</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="map-section">
+      <div class="tabs">
+        <button class="tab active" onclick="showMap('style')">Interactive Map</button>
+        <button class="tab" onclick="showMap('hcad')">HCAD</button>
+        <button class="tab" onclick="showMap('earth')">Google Earth</button>
+      </div>
+      <div id="map-style" class="map-frame">
+        <div id="leaflet-map" style="width:100%; height:100%;"></div>
+      </div>
+      <div id="map-hcad" class="map-frame" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:center; height:100%; text-align:center; padding:2rem;">
+          <div>
+            <p><strong>Harris County Appraisal District</strong></p>
+            <p>Search ownership, assessed value, and tax history</p>
+            <p><a href="https://public.hcad.org/records/quicksearch.asp" target="_blank" style="color:#c17f59; font-size:1.1rem;">Open HCAD Search →</a></p>
+          </div>
+        </div>
+      </div>
+      <div id="map-earth" class="map-frame" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:center; height:100%; text-align:center; padding:2rem;">
+          <div>
+            <p><strong>Google Earth</strong></p>
+            <p>3D satellite view of the property</p>
+            <p><a href="https://earth.google.com/web/@30.005,-95.64,50a,500d,35y,0h,45t,0r" target="_blank" style="color:#c17f59; font-size:1.1rem;">Open in Google Earth →</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-row">
+      <div class="stats-card">
+        <div class="stat-number">0.17</div>
+        <div class="stat-label">ACRES · 7,327 sq ft · 0.07 ha</div>
+        <div class="stat-title" style="font-size:clamp(1.2rem, 2.5vw, 1.8rem);">Single Family</div>
+        <div style="font-size:clamp(1.6rem, 4vw, 2.8rem); font-weight:600; color:var(--text); margin:0.4rem 0 0.5rem;">14118 Pawnee Bend Dr</div>
+        <div class="stat-footer">Zelenske William Joseph & Kelli Kay · Harris County</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Property Details</h2>
+        <div class="stat-row"><span class="label">Address</span><span class="value">14118 Pawnee Bend Dr</span></div>
+        <div class="stat-row"><span class="label">City / ZIP</span><span class="value">Cypress, TX 77429</span></div>
+        <div class="stat-row"><span class="label">County</span><span class="value">Harris</span></div>
+        <div class="stat-row"><span class="label">Subdivision</span><span class="value">Village of Indian Trails Sec 1</span></div>
+        <div class="stat-row"><span class="label">Beds / Baths</span><span class="value">3 / 2</span></div>
+        <div class="stat-row"><span class="label">Living Area</span><span class="value">2,471 sq ft</span></div>
+        <div class="stat-row"><span class="label">Lot Size</span><span class="value">7,327 sq ft (0.17 ac)</span></div>
+        <div class="stat-row"><span class="label">Market Value</span><span class="value">$350,849</span></div>
+        <div class="stat-row"><span class="label">Appraised</span><span class="value">$350,849</span></div>
+        <div class="stat-row"><span class="label">Year Built</span><span class="value">2005</span></div>
+        <div class="stat-row"><span class="label">Quality</span><span class="value">Good</span></div>
+        <div class="stat-row"><span class="label">School District</span><span class="value">Tomball ISD</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Records</h2>
+        <div class="stat-row"><span class="label">Appraisal District</span><span class="value"><a href="https://www.hcad.org" target="_blank">Harris CAD</a></span></div>
+        <div class="stat-row"><span class="label">Property Search</span><span class="value"><a href="https://public.hcad.org/records/quicksearch.asp" target="_blank">HCAD Quick Search</a></span></div>
+        <div class="stat-row"><span class="label">Owner</span><span class="value">Zelenske William Joseph & Kelli Kay</span></div>
+        <div class="stat-row"><span class="label">Account #</span><span class="value">1245970030014</span></div>
+        <div class="stat-row"><span class="label">Market Value</span><span class="value">$350,849</span></div>
+        <div class="stat-row"><span class="label">Appraised</span><span class="value">$350,849</span></div>
+        <div class="stat-row"><span class="label">Legal</span><span class="value">LT 14 BLK 3 Village of Indian Trails Sec 1</span></div>
+        <p style="margin:0.75rem 0 0; color:var(--muted); font-size:0.95rem;">
+          HCAD account 1245970030014. Value notice dated Apr 17, 2026. Protest deadline May 18, 2026.
+        </p>
+        <a class="btn" href="https://public.hcad.org/records/quicksearch.asp" target="_blank" style="margin-top:0.75rem;">Open HCAD Search →</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem;">
+      <h2>Ownership History</h2>
+      <div class="stat-row"><span class="label">06/30/2016</span><span class="value">Zelenske William Joseph & Kelli Kay</span></div>
+      <div class="stat-row"><span class="label">08/26/2005</span><span class="value">Divin Loretta R</span></div>
+      <div class="stat-row"><span class="label">01/01/2004</span><span class="value">Kimball Hill Homes TX Inc</span></div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem;">
+      <h2>Neighborhood</h2>
+      <div class="stat-row"><span class="label">Subdivision</span><span class="value">Village of Indian Trails</span></div>
+      <div class="stat-row"><span class="label">Nearby</span><span class="value">14114 (6bd/3.5ba) · 14102 (5bd)</span></div>
+      <div class="stat-row"><span class="label">HOA</span><span class="value">Village of Indian Trails (check HCAD)</span></div>
+      <p style="margin:0.75rem 0 0; color:var(--muted); font-size:0.95rem;">
+        Data from Harris County Appraisal District. Living area and lot size confirmed on HCAD.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function showMap(type) {
+      document.querySelectorAll('.map-frame').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('map-' + type).style.display = 'block';
+      event.target.classList.add('active');
+      if (type === 'style' && map) setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    const map = L.map('leaflet-map').setView([30.005, -95.64], 17);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Esri'
+    }).addTo(map);
+    L.marker([30.005, -95.64]).addTo(map)
+      .bindPopup('<b>14118 Pawnee Bend Dr</b><br>Cypress, TX 77429<br>Harris County')
+      .openPopup();
+  </script>
+</body>
+</html>
